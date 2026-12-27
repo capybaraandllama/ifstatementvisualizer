@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vegetable if statements</title>
+<meta name="claude:search" content="An interactive lesson that shows how if, else and nested if statements work. Students type a word, then step through JavaScript code line by line as a tree of if statements finds where the word belongs in a sorted array of ten vegetables. An arrow follows the jumps, skipped branches fade, a decision tree lights up, a trace table records the variables, and the two neighbouring indexes are printed. A code tracer and conditional visualizer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#141a14);--ink:light-dark(#1d2419,#ecf2e6);--soft:light-dark(#566050,#a9b6a1);
+--rule:light-dark(#d5dccf,#38433a);--panel:light-dark(#f2f5ee,#1d251e);--field:light-dark(#fff,#0e130f);--edge:light-dark(#737f6c,#8b9a84);
+--head:light-dark(#47204f,#321539);--headink:#fff;
+--fire:light-dark(#c2410c,#ff9350);--firebg:light-dark(#ffe4d3,#56290f);--onfire:light-dark(#fff,#241003);
+--prev:light-dark(#e1e8da,#2c382e);--leaf:light-dark(#2f6b2f,#93cf86);
+--shelf:light-dark(#cfe5b4,#26402a);--card:light-dark(#f7fbf0,#e3ecd6);--cardink:#1d2419;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;font-variant-ligatures:none}
+.band{padding:20px max(calc(50vw - 640px),20px)}
+header{background:var(--head);color:var(--headink)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0;letter-spacing:-.02em}
+h2{font-size:20px;line-height:1.2;margin:0 0 10px}
+p{margin:0 0 12px;max-width:68ch}
+code{font-family:var(--mono);font-size:.92em}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button,select{min-height:44px;padding:8px 14px;border:1.5px solid currentColor;border-radius:8px;background:transparent;cursor:pointer}
+select option{background:var(--field);color:var(--ink)}
+button:hover:not(:disabled){background:color-mix(in srgb,currentColor 12%,transparent)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+header :focus-visible{outline-color:#ffb27d}
+#word{width:100%;min-height:48px;padding:6px 12px;border:1.5px solid var(--edge);border-radius:8px;background:var(--field);color:var(--ink);font:18px var(--mono)}
+#learn{margin-top:18px;padding-top:18px;border-top:1.5px solid currentColor}
+#learn[hidden]{display:none}
+#learn pre{font:15px/1.5 var(--mono);margin:0 0 14px;overflow-x:auto}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:6px 32px}
+.inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:14px 32px;margin-top:18px}
+label,.lab{display:block;font-weight:500;margin-bottom:4px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.hint{font-size:14px;margin:6px 0 0}
+#err{font-weight:700;margin:10px 0 0}#err:empty{display:none}
+
+#shelf{background:var(--shelf);padding-block:16px 18px}
+#shelf h2{margin:0}
+#tagrow{position:relative;height:52px}
+#tag{position:absolute;top:6px;background:var(--fire);color:var(--onfire);font:700 16px/32px var(--mono);padding:0 12px;border-radius:6px;white-space:nowrap;max-width:100%;transition:left .3s,transform .3s}
+#pin{position:absolute;top:37px;width:0;height:0;margin-left:-8px;border:8px solid transparent;border-top:12px solid var(--fire);border-bottom:0;transition:left .3s}
+#row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:0;padding:0;list-style:none}
+#row li{display:flex;flex-direction:column;text-align:center;padding:0 3px}
+.box{flex:1;background:var(--card);color:var(--cardink);border-radius:8px;padding:8px 2px 6px;font-size:14px;line-height:1.3;border:2.5px solid transparent}
+.box svg{display:block;width:min(56px,94%);margin:0 auto 4px}
+.none .box{background:none;border:2px dashed var(--edge);color:var(--ink);display:grid;place-items:center}
+#row .out{opacity:.32}
+#row .cmp .box{border-color:#c2410c}
+.ix{font:700 15px/24px var(--mono);border-radius:5px;margin-top:5px}
+#row .cmp .ix{background:var(--fire);color:var(--onfire)}
+.mk{font:14px/20px var(--mono);height:20px;color:var(--ink)}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 36px;align-items:start}
+#code{background:var(--panel);border-radius:10px;overflow:auto;padding:10px 0;height:min(700px,72vh)}
+#lines{position:relative;width:max-content;min-width:100%;font:14px/23px var(--mono)}
+.ln{padding:0 12px 0 78px;position:relative;white-space:pre;height:23px}
+.ln::before{content:attr(data-n);position:absolute;left:6px;width:20px;text-align:right;color:var(--soft);font-size:13px}
+.ln.given,.cm{color:var(--soft)}
+.tab{display:inline-block;height:23px;vertical-align:top;border-left:1.5px solid var(--rule)}
+.kw{color:var(--leaf);font-weight:700}
+.ln.skip>*,.ln.skip{color:color-mix(in srgb,var(--soft) 48%,var(--panel))}
+.ln.prev{background:var(--prev)}.ln.cur{background:var(--firebg);box-shadow:inset -4px 0 var(--fire)}
+#arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#arrow .a{fill:none;stroke:var(--fire);stroke-width:2.5;stroke-dasharray:1;animation:go .3s ease-out}
+#arrow .h{fill:var(--fire)}
+@keyframes go{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){*,#arrow .a{animation:none!important;transition:none!important}}
+
+#side{display:grid;gap:24px}
+#tree{display:block;width:100%}
+#tree text{font:14px "Familjen Grotesk",system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+#tree .e{fill:none;stroke:var(--edge);stroke-width:1.5}
+#tree rect{fill:var(--panel);stroke:var(--edge);stroke-width:1.5}
+#tree .leaf text{font-family:var(--mono);font-size:13px}
+#tree .leaf rect{fill:none;stroke:none}
+#tree .yes.e{stroke:var(--fire);stroke-width:3.5}
+#tree .yes rect{fill:var(--firebg);stroke:var(--fire)}
+#tree .now rect{fill:var(--fire);stroke:var(--fire)}#tree .now text{fill:var(--onfire);font-weight:700}
+#tree .off{opacity:.3}
+#tree .el{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px var(--mono)}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:4px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--rule);padding:0 8px;height:29px;white-space:nowrap;color:var(--soft)}
+td.w{max-width:9em;overflow:hidden;text-overflow:ellipsis}
+tr.now td{background:var(--prev);color:var(--ink)}
+#trace td.new{background:var(--fire);color:var(--onfire);font-weight:700}
+#out{background:var(--head);color:#fff;border-radius:10px;padding:12px 16px;min-height:62px;font:700 26px/38px var(--mono);margin:0;max-width:none}
+#out.empty{font:16px/38px "Familjen Grotesk",sans-serif}
+#where{margin:8px 0 0}
+
+.dock{position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:2px solid var(--rule);padding-block:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 32px;align-items:center}
+.say{min-height:52px}.say p{margin:0}
+#note{font-size:18px;font-weight:700;line-height:1.3}
+#sum{font-size:16px;overflow-wrap:anywhere}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+#next{background:var(--fire);border-color:var(--fire);color:var(--onfire);font-weight:700}
+#next:hover:not(:disabled){filter:brightness(1.08)}
+#count{font-size:14px;color:var(--soft);margin:0}
+@media(max-width:1080px){.dock{grid-template-columns:minmax(0,1fr)}
+.nm{writing-mode:vertical-rl;height:76px;margin:auto}.none .nm{height:auto}}
+@media(max-width:820px){main,.inputs{grid-template-columns:minmax(0,1fr)}#code{height:46vh}}
+@media(max-width:600px){.band{padding-inline:16px}#shelf{padding-inline:8px}#shelf h2{padding-inline:8px}#row li{padding:0 1px}
+.ln{padding-left:58px}#lines{font-size:13px}.ln::before{left:0}.mk{font-size:13px;margin-inline:-4px}
+.ix{font-size:14px}table{font-size:13px}th,td{padding-inline:5px}
+.ctl button,.ctl select{padding:8px 9px;font-size:15px}.ctl{gap:6px}#note{font-size:16px}#sum{font-size:15px}#count{display:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <h1>Vegetable if statements</h1>
+    <button id="learnBtn" aria-expanded="false" aria-controls="learn">What is an if statement?</button>
+  </div>
+  <section id="learn" hidden>
+    <p>An if statement lets a program make a choice. It asks a question whose answer is true or false, and the answer decides which lines run next.</p>
+    <div class="parts">
+      <div><p><strong>if</strong><br>The lines between the braces run only when the condition is true. When it is false, they are skipped.</p>
+<pre>if (word &lt; "kale") {
+  right = 4;
+}</pre></div>
+      <div><p><strong>else</strong><br>An else block gives the program something to do when the condition is false. Exactly one of the two blocks runs, never both.</p>
+<pre>if (word &lt; "kale") {
+  right = 4;
+} else {
+  left = 4;
+}</pre></div>
+      <div><p><strong>Nested if</strong><br>An if statement inside another block. The inner question is asked only if the program gets into the outer block.</p>
+<pre>if (word &lt; "kale") {
+  if (word &lt; "broccoli") {
+    right = 1;
+  }
+}</pre></div>
+    </div>
+    <div class="parts">
+      <p><strong>How can one word be less than another?</strong> With strings, <code>&lt;</code> means “comes earlier in the dictionary”. The computer compares the first letters. If they match, it moves on to the second letters, and so on. Capital letters sort before all lowercase ones, so this page changes your word to lowercase first.</p>
+      <p><strong>What are left and right?</strong> They are indexes, or positions, in the array. Your word belongs somewhere after <code>left</code> and before <code>right</code>. Each answer moves one of them closer, until they are side by side.</p>
+      <p><strong>Why start at -1 and 10?</strong> The array’s indexes go from 0 to 9. Starting just outside both ends leaves room for a word that belongs before the first vegetable or after the last one.</p>
+    </div>
+  </section>
+  <div class="inputs">
+    <div><label for="word">Your word</label><input id="word" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="hint">Any word works. It is changed to lowercase.</p></div>
+    <div><div class="lab" id="pl">Or try one of these</div><div class="presets" role="group" aria-labelledby="pl"><button data-w="garlic">garlic</button><button data-w="pea">pea</button><button data-w="acorn squash">acorn squash (before them all)</button><button data-w="zucchini">zucchini (after them all)</button><button data-w="kale">kale (already there)</button></div></div>
+  </div>
+  <p id="err" role="alert"></p>
+</header>
+
+<section class="band" id="shelf">
+  <h2>The array: veg</h2>
+  <div id="tagrow"><div id="tag"></div><div id="pin"></div></div>
+  <ol id="row"></ol>
+</section>
+
+<main class="band">
+  <div><h2>The code</h2><div id="code" tabindex="0" role="region" aria-label="Code"><div id="lines"></div></div></div>
+  <div id="side">
+    <div><h2>The decision tree: does your word come before…</h2><svg id="tree" role="img" aria-label="Decision tree of the nested if statements, with the path taken highlighted"></svg></div>
+    <div><h2>The output</h2><p id="out"></p><p id="where"></p></div>
+    <div><h2>The trace table</h2><div class="scroll"><table id="trace"><thead><tr><th>line</th><th>word</th><th>left</th><th>right</th><th>condition</th><th>result</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</main>
+
+<div class="band dock">
+  <div class="say" aria-live="polite"><p id="note"></p><p id="sum"></p></div>
+  <div><div class="ctl">
+    <button id="next">Next step</button><button id="back">Back</button><button id="nextIf">Next if</button><button id="play">Play</button>
+    <select id="speed" aria-label="Play speed"><option value="2500">Slow</option><option value="1300" selected>Medium</option><option value="500">Fast</option></select>
+    <button id="reset">Start over</button>
+  </div><p id="count"></p></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const veg=['artichoke','broccoli','carrot','eggplant','kale','leek','onion','pepper','radish','spinach'],N=veg.length;
+const p=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,ln=(d,c,w=1.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+/* One drawing per vegetable, in the same order as the array. */
+const ART=[
+ p('M21 36h6v10h-6z','#6f8f4a')+p('M24 3C38 12 43 24 38 33Q33 40 24 40T10 33C5 24 10 12 24 3Z','#5f8a45')+['M24 5Q32 12 24 20Q16 12 24 5Z','M15 13Q24 18 18 28Q9 24 15 13Z','M33 13Q24 18 30 28Q39 24 33 13Z','M24 17Q33 24 24 33Q15 24 24 17Z','M11 24Q21 28 18 38Q8 36 11 24Z','M37 24Q27 28 30 38Q40 36 37 24Z'].map(d=>p(d,'#8db465','stroke="#4b7036" stroke-width="1.2"')).join(''),
+ p('M19 26h10l-2 19h-6z','#a9c97a')+p('M20 30L12 24l3-3 7 6zM28 30l8-6-3-3-7 6z','#a9c97a')+[[12,19,8],[36,19,8],[24,11,10],[24,21,9],[16,12,6],[32,12,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#3e7d3a"/>`).join('')+[[21,8],[28,12],[11,17],[36,17],[23,19]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#5c9f51"/>`).join(''),
+ p('M23 15Q14 12 13 2Q20 4 23 10Q22 4 25 1Q28 5 26 10Q29 4 36 3Q34 12 25 15Z','#4d9440')+p('M14 17Q24 10 34 17Q34 30 24 47Q14 30 14 17Z','#ef7f1a')+p('M28 14Q34 14 34 17Q34 30 24 47Q30 30 28 14Z','#d3650d')+ln('M15 22h6M17 30h5M30 26h-5','#b85408'),
+ p('M27 12Q39 19 38 32Q36 46 23 46Q9 45 10 32Q11 25 18 20Q20 15 27 12Z','#5b2a6e')+p('M15 29Q16 24 20 22Q18 30 19 37Q14 35 15 29Z','#9063a5')+p('M18 18Q19 9 27 9Q35 11 34 21Q30 18 28 20Q25 15 23 21Q21 17 18 18Z','#4d8a3d')+ln('M27 10Q28 5 33 3','#3f7332',4),
+ p('M24 2Q29 1 30 6Q36 5 35 11Q41 12 38 18Q43 21 38 25Q40 31 34 31Q32 37 26 35L26 46H22L22 35Q16 37 14 31Q8 31 10 25Q5 21 10 18Q7 12 13 11Q12 5 18 6Q19 1 24 2Z','#2f6b46')+ln('M24 9V45M24 17L16 13M24 17L32 13M24 25L14 22M24 25L34 22M24 31L18 29M24 31L30 29','#a8cfa0',1.8),
+ p('M20 24L8 5L15 3L22 16L21 1H27L26 16L33 3L40 5L28 24Z','#3f8443')+p('M20 20h8v21q-4 4-8 0z','#eef2d8','stroke="#a9b98a"')+p('M20 20h8v8q-4 3-8 0z','#a5cb79')+ln('M24 24V41','#c3cfa3',1.2)+ln('M21 43l-2 3M24 44v3M27 43l2 3','#a99a6a',1.3),
+ p('M24 3Q25 11 30 15Q42 20 41 30Q39 42 24 43Q9 42 7 30Q6 20 18 15Q23 11 24 3Z','#cf8a35')+ln('M24 10Q14 24 21 42M24 10Q34 24 27 42M20 15Q8 25 14 39M28 15Q40 25 34 39','#9b5c1b',1.4)+ln('M21 43l-2 3M24 43v4M27 43l2 3','#9b5c1b',1.3),
+ p('M24 14Q30 8 37 12Q43 18 39 32Q36 45 29 44Q24 42 19 44Q12 45 9 32Q5 18 11 12Q18 8 24 14Z','#cf2f2a')+p('M12 19Q13 15 17 15Q14 23 17 34Q11 28 12 19Z','#f0857a')+ln('M24 15Q21 28 23 41','#9d1d1c')+p('M16 13Q24 7 32 13Q28 17 24 15Q20 17 16 13Z','#4d8a3d')+ln('M24 12Q24 6 28 3','#3f7332',4),
+ p('M23 20Q10 16 12 3Q22 5 24 17Q25 4 35 2Q38 15 25 20Z','#4d9440')+ln('M14 6L23 19M33 5L25 19','#a5cf90',1.3)+p('M24 18Q38 18 37 29Q36 37 24 41Q12 37 11 29Q10 18 24 18Z','#d42a62')+p('M15 35Q24 39 33 35Q29 40 25 41L24 47L23 41Q19 40 15 35Z','#f8e9ec')+p('M15 27Q16 22 20 21Q18 27 19 31Q15 31 15 27Z','#ee87a7'),
+ p('M22 38Q4 34 6 14Q20 16 24 36Z','#3b8a3b')+p('M26 38Q44 34 42 14Q28 16 24 36Z','#3b8a3b')+p('M24 38Q10 20 24 3Q38 20 24 38Z','#56a64c')+ln('M24 9V46M9 18L23 40M39 18L25 40','#bfe0a8',1.7)];
+
+/* One if statement per vegetable. Always ask about the middle of the gap, so every path is short.
+   path is the string of answers that leads here: T for true, F for false. */
+const grow=(lo,hi,path='')=>{if(hi-lo===1)return{leaf:1,lo,hi,path};const k=Math.floor((lo+hi)/2);return{k,path,t:grow(lo,k,path+'T'),f:grow(k,hi,path+'F')}};
+const TREE=grow(-1,N);
+const st={word:'garlic',pos:0};
+let steps=[],rows=[],timer=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),q=s=>JSON.stringify(s);
+
+function buildCode(){
+  rows=[];
+  const add=(id,text,path='',depth=0,cls='')=>rows.push({id,text,path,depth,cls});
+  for(let i=0;i<N;i+=4)add('',(i?'             ':'const veg = [')+veg.slice(i,i+4).map(q).join(', ')+(i+4<N?',':'];'),'',0,'given');
+  add('word',`const word = ${q(st.word)};`);add('left','let left = -1;');add('right',`let right = ${N};`);
+  const w=(n,d)=>{if(n.leaf)return;
+    add('if'+n.k,`if (word < veg[${n.k}]) {  // ${veg[n.k]}`,n.path,d);add('t'+n.k,`right = ${n.k};`,n.path+'T',d+1);w(n.t,d+1);
+    add('else'+n.k,'} else {',n.path,d);add('f'+n.k,`left = ${n.k};`,n.path+'F',d+1);w(n.f,d+1);add('','}',n.path,d)};
+  w(TREE,0);add('log','console.log(left, right);');
+}
+const num=id=>rows.findIndex(r=>r.id===id)+1;
+
+/* Say why one word sorts before or after another. */
+function why(a,b){
+  if(a===b)return'The two words are the same, and a word is not less than itself.';
+  let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+  const same=a.slice(0,i);
+  if(i===a.length)return`“${b}” starts with “${a}”, and the shorter word comes first.`;
+  if(i===b.length)return`“${a}” starts with “${b}”, and the longer word comes later.`;
+  const nm=c=>c===' '?'a space':`“${c}”`,odd=/[^a-z]/.test(a[i]+b[i])?` in the computer’s character order (${a.charCodeAt(i)} and ${b.charCodeAt(i)})`:'';
+  const say=`${nm(a[i])} comes ${a[i]<b[i]?'before':'after'} ${nm(b[i])}${odd}.`;
+  return same?`Both start with “${same}”, then ${say}`:say[0].toUpperCase()+say.slice(1);
+}
+
+/* Run the whole program once, recording every step. */
+function build(){
+  const word=st.word;let v={},taken='';
+  steps=[{line:'',note:'Press Next step to run the first line.',sum:'The array is already sorted from a to z. The program has to find the gap your word fits in.',v,taken}];
+  const put=(line,note,sum,set={},x={})=>{v={...v,...set};steps.push({line,note,sum,set,v,taken,...x})};
+  put('word','Store your word.',`word = ${q(word)}`,{word});
+  put('left','Start left just before the array.','left = -1. The first real index is 0.',{left:-1});
+  put('right','Start right just after the array.',`right = ${N}. The last real index is ${N-1}.`,{right:N});
+  let n=TREE;
+  while(!n.leaf){
+    const k=n.k,yes=word<veg[k],ask=n.path?'Nested if: does':'Does';
+    taken+=yes?'T':'F';
+    put('if'+k,`${ask} “${word}” come before “${veg[k]}”? ${yes?'Yes, true.':'No, false.'}`,why(word,veg[k]),{},{k,test:yes});
+    if(yes)put('t'+k,'The condition was true, so run the if block.',`right = ${k}. Your word goes somewhere before index ${k}, and the else block will be skipped.`,{right:k},{k});
+    else{put('else'+k,'The condition was false, so jump to else.','The if block is skipped, along with everything nested in it.',{},{k});
+      put('f'+k,'Run the else block.',`left = ${k}. Your word goes somewhere after index ${k}.`,{left:k},{k})}
+    n=yes?n.t:n.f;
+  }
+  put('log','No more questions on this path, so print the answer.',`Printed: ${v.left} ${v.right}. Only ${taken.length} of the ${N} if statements were needed.`);
+}
+
+function drawCode(){
+  $('lines').innerHTML=rows.map((r,n)=>{
+    let t=esc(r.text);
+    if(/^(if|else)/.test(r.id))t=t.replace(/(\/\/ .*)$/,'<span class="cm">$1</span>').replace(/^(} )?(if|else)\b/,'$1<span class="kw">$2</span>');
+    return`<div class="ln ${r.cls}" data-n="${n+1}">${'<span class="tab">  </span>'.repeat(r.depth)}${t}</div>`}).join('')+'<svg id="arrow" aria-hidden="true"></svg>';
+}
+function drawArrow(){
+  const s=steps[st.pos],b=steps[st.pos-1],svg=$('arrow');svg.innerHTML='';
+  if(!b||!b.line)return;
+  const L=$('lines').querySelectorAll('.ln'),a=L[num(b.line)-1],z=L[num(s.line)-1],mid=e=>e.offsetTop+e.offsetHeight/2;
+  const y1=mid(a),y2=mid(z),e=parseFloat(getComputedStyle(z).paddingLeft)-4,c=e-Math.min(e-26,22+Math.abs(y2-y1)*.16)*1.3;
+  svg.innerHTML=`<path class="a" pathLength="1" d="M${e-2} ${y1}C${c} ${y1} ${c} ${y2} ${e-8} ${y2}"/><circle class="h" cx="${e-2}" cy="${y1}" r="3.5"/><path class="h" d="M0 0L-9 -5.5L-9 5.5Z" transform="translate(${e} ${y2})"/>`;
+}
+/* A line is skipped once an answer has sent the program down the other branch. */
+const off=(path,taken)=>{for(let i=0;i<path.length&&i<taken.length;i++)if(path[i]!==taken[i])return true;return false};
+
+function drawRow(){
+  const{v,k,line}=steps[st.pos],l=v.left??-1,r=v.right??N,testing=line.startsWith('if');
+  $('row').innerHTML=Array.from({length:N+2},(_,c)=>{const i=c-1,end=i<0||i===N;
+    const mk=i===v.left?'left':i===v.right?'right':'';
+    return`<li class="${end?'none ':''}${i<l||i>r?'out ':''}${testing&&i===k?'cmp':''}"><div class="box">${end?'<div class="nm">empty</div>':`<svg viewBox="0 0 48 48" aria-hidden="true">${ART[i]}</svg><div class="nm">${veg[i]}</div>`}</div><div class="ix">${i}</div><div class="mk">${mk}</div></li>`}).join('');
+  const x=((l+r)/2+1.5)/(N+2)*100;
+  $('tag').style.left=$('pin').style.left=x+'%';$('tag').style.transform=`translateX(-${x}%)`;$('tag').textContent=st.word;
+}
+
+function drawTree(){
+  const svg=$('tree'),W=svg.clientWidth;if(!W)return;
+  const s=steps[st.pos],done=s.line==='log',H=66,X=c=>4+(W-8)*(c+.5)/(2*N+1);let e='',o='',deep=0;
+  /* A box is lit once the program has asked its question; a leaf once the program has arrived. */
+  const w=(n,d)=>{
+    deep=Math.max(deep,d);
+    const y=16+d*H,asked=s.taken.startsWith(n.path)&&(n.leaf?s.taken===n.path:s.taken.length>n.path.length);
+    const label=n.leaf?`${n.lo},${W<560?'':' '}${n.hi}`:veg[n.k],bw=n.leaf?(W<420?34:46):label.length*7+14;
+    const x=Math.max(bw/2+1,Math.min(W-bw/2-1,X(n.leaf?2*n.hi:2*n.k+1)));
+    const now=n.leaf?done&&asked:!done&&asked&&s.k===n.k;
+    if(!n.leaf)for(const[c,t]of[[n.t,'true'],[n.f,'false']]){const x2=w(c,d+1),y2=y+H,on=s.taken.startsWith(c.path);
+      e+=`<path class="e ${on?'yes':''} ${off(c.path,s.taken)?'off':''}" d="M${x} ${y+13}C${x} ${y+H*.55} ${x2} ${y+H*.4} ${x2} ${y2-14}"/>`;
+      if(on||!d)o+=`<text class="el" x="${(x+x2)/2}" y="${y+H*.5+4}">${t}</text>`}
+    o+=`<g class="${n.leaf?'leaf ':''}${now?'now ':''}${asked?'yes ':''}${off(n.path,s.taken)?'off':''}"><rect x="${x-bw/2}" y="${y-13}" width="${bw}" height="26" rx="6"/><text x="${x}" y="${y+5}">${label}</text></g>`;
+    return x};
+  w(TREE,0);const h=32+deep*H;svg.setAttribute('viewBox',`0 0 ${W} ${h}`);svg.style.height=h+'px';svg.innerHTML=e+o;
+}
+
+function drawTrace(){
+  const t=steps.slice(1,st.pos+1).filter(s=>!s.line.startsWith('else'));
+  $('trace').tBodies[0].innerHTML=t.map((s,i)=>`<tr${i===t.length-1?' class="now"':''}><td>${num(s.line)}</td>`+['word','left','right'].map(c=>`<td class="${c==='word'?'w ':''}${c in s.set?'new':''}">${esc(s.v[c]??'')}</td>`).join('')
+    +`<td>${'test'in s?`word &lt; veg[${s.k}]`:s.line==='log'?'print':''}</td><td${'test'in s?' class="new"':''}>${s.test??(s.line==='log'?`${s.v.left} ${s.v.right}`:'')}</td></tr>`).join('')||'<tr><td colspan="6">Nothing has run yet.</td></tr>';
+}
+
+function drawOut(){
+  const s=steps[st.pos],done=s.line==='log',{left:l,right:r}=s.v,w=`“${st.word}”`;
+  $('out').className=done?'':'empty';$('out').textContent=done?`${l} ${r}`:'Nothing printed yet.';
+  $('where').textContent=!done?'The last line prints the two indexes your word fits between.'
+    :st.word===veg[l]?`${w} is already at index ${l}. Equal is not less than, so the new copy goes right after it, between ${l} and ${r}.`
+    :l<0?`${w} goes before “${veg[0]}” at index 0. There is no index -1 in the array, so -1 means nothing is to its left.`
+    :r===N?`${w} goes after “${veg[l]}” at index ${l}. The array has no index ${N} yet, so ${N} means nothing is to its right.`
+    :`${w} goes between “${veg[l]}” at index ${l} and “${veg[r]}” at index ${r}.`;
+}
+
+function show(){
+  const s=steps[st.pos],b=steps[st.pos-1],end=st.pos===steps.length-1,cur=s.line?num(s.line)-1:-1,was=b&&b.line?num(b.line)-1:-1;
+  $('lines').querySelectorAll('.ln').forEach((l,i)=>{l.classList.toggle('cur',i===cur);l.classList.toggle('prev',i===was);l.classList.toggle('skip',off(rows[i].path,s.taken))});
+  const box=$('code'),l=$('lines').querySelectorAll('.ln')[Math.max(cur,0)];
+  box.scrollTo({top:l.offsetTop-box.clientHeight*.4,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  $('note').textContent=s.note;$('sum').textContent=s.sum;
+  $('count').textContent=`Step ${st.pos} of ${steps.length-1}. Left and right arrow keys also step.`;
+  $('next').disabled=$('nextIf').disabled=end;$('back').disabled=$('reset').disabled=!st.pos;
+  if(end)stop();
+  $('play').textContent=timer?'Pause':end?'Replay':'Play';
+  drawArrow();drawRow();drawTree();drawTrace();drawOut();
+}
+function stop(){clearInterval(timer);timer=0}
+function go(n){st.pos=Math.max(0,Math.min(steps.length-1,n));show()}
+function run(){stop();timer=setInterval(()=>go(st.pos+1),+$('speed').value);if(st.pos===steps.length-1)go(0);else show()}
+function fresh(pos=0){stop();buildCode();build();drawCode();go(pos)}
+function read(){
+  const w=$('word').value.trim().toLowerCase();
+  const bad=!w?'Type a word to begin.':/[\ud800-\udfff]/.test(w)?'Please use letters, not emoji.':'';
+  $('err').textContent=bad&&`${bad} The code is still using “${st.word}”.`;$('word').setAttribute('aria-invalid',!!bad);
+  if(!bad&&w!==st.word){st.word=w;fresh()}
+}
+function start(saved){
+  if(saved&&saved.word)Object.assign(st,saved);
+  $('word').value=st.word;$('word').addEventListener('input',read);
+  document.querySelector('.presets').addEventListener('click',e=>{const w=e.target.dataset.w;if(w){$('word').value=w;read();stop();go(0)}});
+  $('learnBtn').onclick=()=>{const h=$('learn').hidden=!$('learn').hidden;$('learnBtn').setAttribute('aria-expanded',!h);$('learnBtn').textContent=h?'What is an if statement?':'Hide explanation'};
+  const step=d=>{stop();go(st.pos+d)};
+  $('next').onclick=()=>step(1);$('back').onclick=()=>step(-1);$('reset').onclick=()=>step(-st.pos);
+  $('nextIf').onclick=()=>{stop();const n=steps.findIndex((s,i)=>i>st.pos&&'test'in s);go(n<0?steps.length-1:n)};
+  $('play').onclick=()=>{if(timer){stop();show()}else run()};
+  $('speed').onchange=()=>{if(timer)run()};
+  addEventListener('keydown',e=>{if(e.target.closest?.('input,select,#code,.scroll')||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
+  const ro=new ResizeObserver(()=>{drawTree();drawArrow()});ro.observe($('tree').parentNode);
+  fresh(st.pos);
+}
+window.claude?.hot?.snapshot?.(()=>({...st}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
