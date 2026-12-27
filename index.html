@@ -94,6 +94,7 @@ td{border-bottom:1px solid var(--rule);padding:0 8px;height:29px;white-space:now
 td.w{max-width:9em;overflow:hidden;text-overflow:ellipsis}
 tr.now td{background:var(--prev);color:var(--ink)}
 #trace td.new{background:var(--fire);color:var(--onfire);font-weight:700}
+.cw{display:block;color:var(--ink);padding-bottom:4px}
 #out{background:var(--head);color:#fff;border-radius:10px;padding:12px 16px;min-height:62px;font:700 26px/38px var(--mono);margin:0;max-width:none}
 #out.empty{font:16px/38px "Familjen Grotesk",sans-serif}
 #where{margin:8px 0 0}
@@ -295,7 +296,7 @@ function drawTree(){
 function drawTrace(){
   const t=steps.slice(1,st.pos+1).filter(s=>!s.line.startsWith('else'));
   $('trace').tBodies[0].innerHTML=t.map((s,i)=>`<tr${i===t.length-1?' class="now"':''}><td>${num(s.line)}</td>`+['word','left','right'].map(c=>`<td class="${c==='word'?'w ':''}${c in s.set?'new':''}">${esc(s.v[c]??'')}</td>`).join('')
-    +`<td>${'test'in s?`word &lt; veg[${s.k}]`:s.line==='log'?'print':''}</td><td${'test'in s?' class="new"':''}>${s.test??(s.line==='log'?`${s.v.left} ${s.v.right}`:'')}</td></tr>`).join('')||'<tr><td colspan="6">Nothing has run yet.</td></tr>';
+    +`<td>${'test'in s?`word &lt; veg[${s.k}]<b class="cw">${esc(q(s.v.word))} &lt; ${esc(q(veg[s.k]))}</b>`:s.line==='log'?'print':''}</td><td${'test'in s?' class="new"':''}>${s.test??(s.line==='log'?`${s.v.left} ${s.v.right}`:'')}</td></tr>`).join('')||'<tr><td colspan="6">Nothing has run yet.</td></tr>';
 }
 
 function drawOut(){
